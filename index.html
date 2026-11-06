@@ -1228,6 +1228,11 @@
     .btn-quiz-action:disabled { opacity: .45; cursor: not-allowed; }
     .ty-topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     .ty-input { font: inherit; line-height: 1.5; vertical-align: middle; font-weight: 700; padding: 2px 8px; margin: 0 2px; border: 0; border-bottom: 2.5px solid #d97706; background: rgba(245,158,11,.12); color: var(--text); border-radius: 6px 6px 0 0; outline: none; max-width: 100%; text-align: center; }
+    .ty-dom-box { margin-top: 12px; border: 1.5px dashed var(--border); border-radius: 10px; padding: 8px 12px; }
+    .ty-dom-box summary { cursor: pointer; font-weight: 800; color: var(--text); }
+    .ty-dom-box.ty-dom-partial { border-color: #d97706; border-style: solid; }
+    .ty-dom-group { margin-top: 10px; }
+    .ty-dom-items { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0 0 22px; }
     .ty-input:focus { background: rgba(245,158,11,.26); border-bottom-color: #b45309; }
     .ty-input.ok { border-bottom-color: #10b981; background: rgba(16,185,129,.18); }
     .ty-input.bad { border-bottom-color: #ef4444; background: rgba(239,68,68,.15); }
@@ -3134,7 +3139,7 @@
 })();
 </script>
 <div id="globalToastContainer"></div>
-<div class="custom-mode-toast-static">✨ 커스텀 빈칸 추가 모드 작동 중! 빈칸으로 만들 텍스트를 드래그하세요. 개별 취소는 우클릭! (종료: C키)</div>
+<div class="custom-mode-toast-static">✨ 커스텀 빈칸 추가 모드 작동 중! 빈칸으로 만들 텍스트를 드래그하세요. 개별 취소는 우클릭! (Ctrl+Z 실행취소 · 종료: C키)</div>
 <header>
   <div class="header-content">
     <div class="header-main-group">
@@ -3462,6 +3467,10 @@
           <td><b>커스텀 빈칸 추가 모드</b> 켜기/끄기 (잠만보)</td>
         </tr>
         <tr>
+          <td><span class="kbd-badge">Ctrl</span> + <span class="kbd-badge">Z</span></td>
+          <td><b>커스텀 빈칸 실행취소</b> (커스텀 모드에서 빈칸 추가·삭제를 되돌리기)</td>
+        </tr>
+        <tr>
           <td><span class="kbd-badge">1</span></td>
           <td><b>전체 빈칸</b> 모드로 즉시 전환 (피카츄)</td>
         </tr>
@@ -3722,6 +3731,16 @@
             <label class="checkbox-item"><input type="checkbox" class="t-subj-chk" value="p5" checked onchange="updateTypingAvail()"> 평가</label>
             <label class="checkbox-item"><input type="checkbox" class="t-subj-chk" value="p6" checked onchange="updateTypingAvail()"> 윤리·AI교육</label>
           </div>
+          <details class="ty-dom-box" id="tyDomainBox_subj">
+            <summary id="tyDomainSummary_subj">🎯 과목 세부 영역 선택 (전체 영역)</summary>
+            <div style="margin-top: 8px;"><button type="button" class="subj-mini-btn" onclick="tyDomainReset('subj')">전체 영역으로 되돌리기</button></div>
+            <div id="tyDomainList_subj"></div>
+          </details>
+          <details class="ty-dom-box" id="tyDomainBox_part">
+            <summary id="tyDomainSummary_part">🎯 파트 세부 영역 선택 (전체 영역)</summary>
+            <div style="margin-top: 8px;"><button type="button" class="subj-mini-btn" onclick="tyDomainReset('part')">전체 영역으로 되돌리기</button></div>
+            <div id="tyDomainList_part"></div>
+          </details>
         </div>
         <div class="quiz-config-section">
           <div class="quiz-config-title">2. 출제 모드를 선택하세요</div>
@@ -3750,10 +3769,15 @@
             <label class="checkbox-item" style="font-weight: 700;"><input type="radio" name="tyOrder" value="shuffle"> 🔀 섞어서</label>
           </div>
         </div>
+        <div class="quiz-config-section">
+          <div class="quiz-config-title">5. 난이도 옵션</div>
+          <label class="checkbox-item" style="font-weight: 700; color: #dc2626;"><input type="checkbox" id="tyBlind"> 🔒 빈칸 길이 추론 불가 &amp; 힌트 불가</label>
+        </div>
         <div style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.75;">
           * <b>한 영역의 항목이 한 화면에 모두</b> 나옵니다. 예) 중학교 정보 › 알고리즘과 프로그래밍 › 성취기준이면 [9정03-01]부터 [9정03-09]까지 한 화면.<br>
           * <b>커스텀 빈칸 타이핑</b>: 내가 만든 커스텀 빈칸만 입력칸으로 바뀌고, 나머지 글은 그대로 보여요.<br>
           * <b>암기완료 항목만</b>: 메인 화면에서 "암기 완료" 체크(✓)를 해 둔 항목만 골라, 항목 전체를 통빈칸으로 바꿔 처음부터 끝까지 직접 타이핑하도록 출제해요. (커스텀 빈칸 설정 여부와 무관)<br>
+          * <b>빈칸 길이 추론 불가 &amp; 힌트 불가</b>: 체크하면 모든 입력칸이 같은 크기로 고정되고 초성 힌트(Alt+H)를 쓸 수 없어요.<br>
           * '내용 요소'는 지식·이해 / 과정·기능 / 가치·태도를 각각 한 화면으로 출제합니다.<br>
           * '성취기준 해설·고려사항'은 (가) 해설 / (나) 고려 사항을 각각 한 화면으로 출제합니다.<br>
           * <b>띄어쓰기 · 마침표 · 가운뎃점(·) · 괄호 같은 기호와 영문 대소문자</b>는 달라도 정답으로 인정돼요.
@@ -4747,13 +4771,13 @@ const CURRICULUM_DATA = [
         ],
         standards: [
           { code: "[12인기04-01]", text: "[[지속가능발전목표]]를 해결하기 위해 인공지능을 적용할 수 있는 방안을 탐색하고, 인공지능 프로젝트 활동에 적합한 주제를 도출한다." },
-          { code: "[12인기04-02]", text: "인공지능 [[문제 해결 과정]]에 기반하여 프로젝트 수행 계획 구안한다." },
+          { code: "[12인기04-02]", text: "인공지능 [[문제 해결 과정]]에 기반하여 프로젝트 수행 계획을 구안한다." },
           { code: "[12인기04-03]", text: "인공지능 프로젝트를 수행하는 과정에서 [[협력적인 문제 해결 자세]]를 바탕으로 인공지능 소프트웨어를 개발한다." },
           { code: "[12인기04-04]", text: "인공지능의 [[사회적 영향]]을 고려하여 인공지능 소프트웨어를 개발하고, 평가 결과를 반영하여 성능을 개선한다." }
         ],
         explanations: [
-          "• [12인기04-01] SDGs의 17개 목표를 바탕으로 인류의 위기를 극복할 수 있는 인공지능 프로젝트 주제를 도출한다.",
-          "• [12인기04-02] 문제 정의, 데이터 전처리, 모델 선정, 평가의 절차에 따라 체계적으로 계획을 수립할 수 있어야 한다."
+          "• [12인기04-01] 지속가능발전목표는 2015년 유엔 총회에서 결의한 것으로 총 17개의 주요 목표와 169개의 세부 목표로 구성되어 있다는 것을 이해하고, 17개의 주요 목표를 통해 현재 인류가 직면하고 있는 위기가 무엇인지 인식할 수 있어야 한다. 인공지능을 활용하여 달성할 수 있는 목표에는 어떤 것이 있는지를 살펴보고 인공지능 프로젝트 활동에 적합한 주제를 도출할 수 있어야 한다.",
+          "• [12인기04-02] 문제 정의, 문제 해결에 적합한 데이터 수집 및 전처리, 기계학습 유형과 알고리즘 선정, 기계학습을 통한 모델 생성, 성능 평가 및 수정 등의 인공지능 문제 해결 과정에 따라 프로젝트 수행 계획을 구안할 수 있어야 한다."
         ],
         considerations: [
           "• 인공지능 프로젝트를 위한 주제 선정 과정에서 인류가 직면해 있는 다양한 위기를 충분히 인식할 수 있도록 하고, 이러한 위기를 극복하는 다양한 방법 중 하나로 인공지능이 중요한 역할을 수행할 수 있다는 점을 강조하도록 한다. 또한, 인공지능을 활용하는 방법적인 측면에서 직접 구현하기가 어려운 부분이 있더라도 학습자의 아이디어를 존중하여 다양한 생각이 발산될 수 있는 활동을 구성하도록 한다.",
@@ -5408,6 +5432,7 @@ let isDarkMode = false;
 let memorizedSet = new Set();
 let isCustomMode = false;
 let customizedTextByItem = {};
+let customUndoStack = [];
 
 try {
   isDarkMode = localStorage.getItem('minyoung_dark_mode') === 'true';
@@ -5475,6 +5500,7 @@ function toggleCustomMode() {
     return;
   }
   isCustomMode = !isCustomMode;
+  if (!isCustomMode) customUndoStack = [];
   document.body.classList.toggle('custom-mode-active', isCustomMode);
   const btn = document.getElementById('btnCustomMode');
   if (btn) btn.classList.toggle('active', isCustomMode);
@@ -5490,6 +5516,7 @@ async function resetCustomBlanks() {
   const confirmed = await customConfirm("내가 드래그해서 만든 모든 커스텀 빈칸을 초기화하시겠습니까?");
   if (!confirmed) return;
   customizedTextByItem = {};
+  customUndoStack = [];
   saveCustomizedTexts();
   setMaskMode('plain');
 }
@@ -5536,6 +5563,8 @@ function getRowInfo(row) {
   return { itemId, rawChars, uArr, textEl: row.querySelector('.item-text, .standard-text, .explan-text') };
 }
 function commitCustom(info) {
+  customUndoStack.push({ itemId: info.itemId, prev: customizedTextByItem[info.itemId] });
+  if (customUndoStack.length > 100) customUndoStack.shift();
   if (info.uArr.some(Boolean)) customizedTextByItem[info.itemId] = serializeChars(info.rawChars, info.uArr);
   else delete customizedTextByItem[info.itemId];
   saveCustomizedTexts();
@@ -5646,6 +5675,16 @@ function applyCustomSelection() {
   sel.removeAllRanges();
   commitCustom(info);
 }
+function undoCustomBlank() {
+  if (!customUndoStack.length) return;
+  const last = customUndoStack.pop();
+  if (typeof last.prev === 'string') customizedTextByItem[last.itemId] = last.prev;
+  else delete customizedTextByItem[last.itemId];
+  saveCustomizedTexts();
+  const _rev = captureRevealedBlanks();
+  renderApp();
+  restoreRevealedBlanks(_rev);
+}
 function removeCustomBlank(target) {
   if (!target || !target.isConnected) return;
   const row = target.closest(ROW_SEL);
@@ -5670,6 +5709,14 @@ document.addEventListener('contextmenu', (e) => {
   e.preventDefault();
 });
 document.addEventListener('mouseup', () => { if (lastPointerType === 'mouse') applyCustomSelection(); });
+document.addEventListener('keydown', (e) => {
+  if (!isCustomMode || e.code !== 'KeyZ' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.isComposing) return;
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+  if (document.querySelector('.modal-backdrop.show')) return;
+  e.preventDefault();
+  undoCustomBlank();
+});
 
 document.addEventListener('pointerdown', (e) => {
   lastPointerType = e.pointerType || 'mouse';
@@ -5971,7 +6018,8 @@ function buildBackupCode() {
     btnPanel: { visible: btnPanelVisible, size: btnPanelSize },
     dday: loadDday(),
     fontSize: fontSizeMode,
-    areas: areas
+    areas: areas,
+    typing: tyReadSetup()
   });
 }
 function openSyncModal() {
@@ -6088,6 +6136,11 @@ async function applySyncCode() {
   if (parsed.areas && typeof parsed.areas === 'object' && !Array.isArray(parsed.areas)) {
     ALL_FILTER_CHECK_IDS.forEach(id => { const el = document.getElementById(id); if (el && typeof parsed.areas[id] === 'boolean') el.checked = parsed.areas[id]; });
     saveAreaChecks();
+  }
+  if (parsed.typing && typeof parsed.typing === 'object' && !Array.isArray(parsed.typing)) {
+    tyApplySetup(parsed.typing);
+    tyRenderDomains();
+    tySaveSetup();
   }
   saveMemoState();
   saveCustomizedTexts();
@@ -8953,6 +9006,7 @@ function tyMakeItemFull(id, raw, code) {
 function tyBuildPool(subjIds, groups) {
   const pool = [];
   CURRICULUM_DATA.filter(s => subjIds.includes(s.id)).forEach(subj => (subj.domains || []).forEach((dom, dIdx) => {
+    if (tyDomainOff.has(subj.id + ':' + dIdx)) return;
     groups.forEach(g => TY_TYPES[g].forEach(([field, key, label]) => {
       const list = dom[field] || []; if (!list.length) return;
       const items = list.map((x, i) => tyMakeItem(`item_${subj.id}_${dIdx}_${key}_${i}`, typeof x === 'string' ? x : x.text, (x && x.code) || ''));
@@ -8965,6 +9019,7 @@ function tyBuildPool(subjIds, groups) {
 function tyBuildPoolMemorized(subjIds, groups) {
   const pool = [];
   CURRICULUM_DATA.filter(s => subjIds.includes(s.id)).forEach(subj => (subj.domains || []).forEach((dom, dIdx) => {
+    if (tyDomainOff.has(subj.id + ':' + dIdx)) return;
     groups.forEach(g => TY_TYPES[g].forEach(([field, key, label]) => {
       const list = dom[field] || []; if (!list.length) return;
       const items = list
@@ -8976,6 +9031,72 @@ function tyBuildPoolMemorized(subjIds, groups) {
   }));
   return pool;
 }
+let tyDomainOff = new Set();
+const TY_DOM_LABELS = { subj: '과목', part: '파트' };
+function tyDomKey(sid, d) { return sid + ':' + d; }
+function tyDomainSync() {
+  Object.keys(TY_DOM_LABELS).forEach(kind => {
+    const box = tyEl('tyDomainBox_' + kind), sum = tyEl('tyDomainSummary_' + kind), list = tyEl('tyDomainList_' + kind);
+    if (!box || !sum || !list) return;
+    let total = 0, on = 0;
+    list.querySelectorAll('.ty-dom-master').forEach(m => {
+      const kids = Array.from(list.querySelectorAll(`.ty-dom-chk[data-sid="${m.dataset.sid}"]`));
+      const c = kids.filter(k => k.checked).length;
+      m.checked = kids.length > 0 && c === kids.length;
+      m.indeterminate = c > 0 && c < kids.length;
+      total += kids.length; on += c;
+    });
+    const partial = total > 0 && on < total;
+    box.classList.toggle('ty-dom-partial', partial);
+    sum.textContent = partial ? `🎯 ${TY_DOM_LABELS[kind]} 세부 영역 (${on} / ${total}개 선택됨)` : `🎯 ${TY_DOM_LABELS[kind]} 세부 영역 선택 (전체 영역)`;
+  });
+}
+function tyRenderDomains() {
+  const checked = Array.from(document.querySelectorAll('.t-subj-chk:checked')).map(c => c.value);
+  Object.keys(TY_DOM_LABELS).forEach(kind => {
+    const box = tyEl('tyDomainBox_' + kind), list = tyEl('tyDomainList_' + kind); if (!box || !list) return;
+    const subjects = CURRICULUM_DATA.filter(x => SUBJ_GROUP_IDS[kind].includes(x.id) && checked.includes(x.id));
+    box.style.display = subjects.length ? '' : 'none';
+    list.innerHTML = subjects.map(x => {
+      const doms = (x.domains || []).map((d, i) => `<label class="checkbox-item"><input type="checkbox" class="ty-dom-chk" data-sid="${x.id}" data-d="${i}" ${tyDomainOff.has(tyDomKey(x.id, i)) ? '' : 'checked'} onchange="tyDomainToggle(this)"> ${escapeHtml(d.name)}</label>`).join('');
+      return `<div class="ty-dom-group"><label class="checkbox-item" style="font-weight: 800;"><input type="checkbox" class="ty-dom-master" data-sid="${x.id}" onchange="tyDomainToggleSubj(this)"> ${escapeHtml(x.title)}</label><div class="ty-dom-items">${doms}</div></div>`;
+    }).join('');
+  });
+  tyDomainSync();
+}
+function tyDomainToggle(el) {
+  const k = tyDomKey(el.dataset.sid, el.dataset.d);
+  if (el.checked) tyDomainOff.delete(k); else tyDomainOff.add(k);
+  tyDomainSync(); updateTypingAvail(true);
+}
+function tyDomainToggleSubj(el) {
+  document.querySelectorAll(`.ty-dom-chk[data-sid="${el.dataset.sid}"]`).forEach(k => {
+    k.checked = el.checked;
+    const key = tyDomKey(k.dataset.sid, k.dataset.d);
+    if (el.checked) tyDomainOff.delete(key); else tyDomainOff.add(key);
+  });
+  tyDomainSync(); updateTypingAvail(true);
+}
+function tyDomainReset(kind) {
+  Array.from(tyDomainOff).forEach(k => { if (SUBJ_GROUP_IDS[kind].includes(k.split(':')[0])) tyDomainOff.delete(k); });
+  tyRenderDomains(); updateTypingAvail(true);
+}
+const TY_SETUP_KEY = 'minyoung_typing_setup';
+function tyReadSetup() {
+  const { subj, groups, mode } = tySelection();
+  const o = document.querySelector('input[name="tyOrder"]:checked');
+  return { subj, groups, mode, order: o ? o.value : 'curriculum', blind: !!tyEl('tyBlind').checked, domOff: Array.from(tyDomainOff) };
+}
+function tySaveSetup() {
+  try { localStorage.setItem(TY_SETUP_KEY, JSON.stringify(tyReadSetup())); } catch (e) { warnStorage(); }
+}
+function tyLoadSetup() {
+  try {
+    const st = JSON.parse(localStorage.getItem(TY_SETUP_KEY) || 'null');
+    if (st && typeof st === 'object' && !Array.isArray(st)) tyApplySetup(st);
+  } catch (e) {}
+  tyEl('typingModalBackdrop').addEventListener('change', tySaveSetup);
+}
 function tySelection() {
   const subj = Array.from(document.querySelectorAll('.t-subj-chk:checked')).map(c => c.value);
   const groups = ['c', 'e', 'std', 'exp'].filter(g => tyEl('tType_' + g).checked);
@@ -8986,8 +9107,9 @@ function tySelection() {
 function tyPoolFor(subj, groups, mode) {
   return mode === 'memorized' ? tyBuildPoolMemorized(subj, groups) : tyBuildPool(subj, groups);
 }
-function updateTypingAvail() {
+function updateTypingAvail(keepDom) {
   syncSubjMasters('t');
+  if (keepDom !== true) tyRenderDomains();
   const { subj, groups, mode } = tySelection();
   const pool = tyPoolFor(subj, groups, mode);
   const nb = pool.reduce((a, q) => a + q.items.reduce((s, it) => s + it.blanks.length, 0), 0);
@@ -8998,6 +9120,7 @@ function updateTypingAvail() {
         ? '⚠️ 선택한 조건에 암기 완료로 체크된 항목이 없어요. 메인 화면에서 먼저 항목 옆의 "암기 완료" 버튼(✓)을 눌러 주세요.'
         : '⚠️ 선택한 조건에 커스텀 빈칸이 없어요. 메인 화면에서 "커스텀 빈칸(C)"을 켜고 가릴 부분을 드래그해서 만든 뒤 다시 열어 주세요.');
   tyEl('tyStartBtn').disabled = !pool.length;
+  tySaveSetup();
 }
 function openTypingModal() {
   tyStop();
@@ -9114,7 +9237,7 @@ function tyResumeSaved() {
   if (!rec) { customAlert('저장된 진행 상황을 불러오지 못했어요. 새로 시작해 주세요.', 'warning'); tyShow('setup'); updateTypingAvail(); return; }
   tyStop();
   ty = { qs: rec.qs, idx: rec.idx, round: rec.round || 1, graded: false, elapsed: Math.max(0, +rec.elapsed || 0), segStart: Date.now(),
-         paused: false, finished: false, label: rec.label || '', setup: rec.setup || null, lastSave: Date.now(), timer: setInterval(tyTick, 500) };
+         paused: false, finished: false, blind: !!(rec.setup && rec.setup.blind), label: rec.label || '', setup: rec.setup || null, lastSave: Date.now(), timer: setInterval(tyTick, 500) };
   tyShow('play'); tyApplyPause(false); tyTick();
   tyRender({ cur: rec.cur, graded: !!rec.graded });
   customAlert(`이어서 시작해요! ${ty.idx + 1}번째 문제부터 ▶`, 'success');
@@ -9143,6 +9266,8 @@ function tyApplySetup(st) {
     ['c', 'e', 'std', 'exp'].forEach(g => { const el = tyEl('tType_' + g); if (el) el.checked = st.groups.includes(g); });
     const m = document.querySelector(`input[name="tyMode"][value="${st.mode}"]`); if (m) m.checked = true;
     const o = document.querySelector(`input[name="tyOrder"][value="${st.order}"]`); if (o) o.checked = true;
+    tyEl('tyBlind').checked = !!st.blind;
+    tyDomainOff = new Set(Array.isArray(st.domOff) ? st.domOff.filter(x => typeof x === 'string') : []);
   } catch (e) {}
 }
 async function tyRestartFresh() {
@@ -9214,14 +9339,15 @@ function startTyping() {
   }
   const order = (document.querySelector('input[name=tyOrder]:checked') || {}).value;
   if (order === 'shuffle') for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  const label = (mode === 'memorized' ? '암기완료 항목(전체빈칸)' : '커스텀 빈칸 타이핑') + ` · ${subj.length}개 과목 · ${pool.length}개 영역`;
-  tyBegin(pool, 1, label, { subj, groups, mode, order: order || 'curriculum' });
+  const blind = !!tyEl('tyBlind').checked;
+  const label = (mode === 'memorized' ? '암기완료 항목(전체빈칸)' : '커스텀 빈칸 타이핑') + ` · ${subj.length}개 과목 · ${pool.length}개 영역` + (blind ? ' · 🔒 길이·힌트 차단' : '');
+  tyBegin(pool, 1, label, { subj, groups, mode, order: order || 'curriculum', blind, domOff: Array.from(tyDomainOff) });
 }
 function tyBegin(qs, round, label, setup) {
   tyStop();
 
   ty = { qs, idx: 0, round, graded: false, elapsed: 0, segStart: Date.now(), paused: false, finished: false,
-         label: label || '', setup: setup || null, lastSave: Date.now(), timer: setInterval(tyTick, 500) };
+         blind: !!(setup && setup.blind), label: label || '', setup: setup || null, lastSave: Date.now(), timer: setInterval(tyTick, 500) };
   tyShow('play'); tyApplyPause(false); tyTick(); tyRender();
 }
 function tyTick() {
@@ -9234,14 +9360,14 @@ function tyRender(restore) {
   const q = ty.qs[ty.idx]; ty.graded = false;
   const nIn = q.items.reduce((s, it) => s + it.active.length, 0);
   tyEl('tyCounter').textContent = `문제 ${ty.idx + 1} / ${ty.qs.length}` + (ty.round > 1 ? ` · 재도전 ${ty.round - 1}회차` : '');
-  tyEl('tyMeta').innerHTML = `<span class="quiz-tag" style="background:#475569;">${escapeHtml(q.subj)}</span><span class="quiz-tag" style="background:#0d9488;">${escapeHtml(q.domain)}</span><span class="quiz-tag" style="background:#f59e0b;">${escapeHtml(q.type)}</span><span class="quiz-tag" style="background:#2563eb;">입력 ${nIn}칸</span>`;
+  tyEl('tyMeta').innerHTML = `<span class="quiz-tag" style="background:#475569;">${escapeHtml(q.subj)}</span><span class="quiz-tag" style="background:#0d9488;">${escapeHtml(q.domain)}</span><span class="quiz-tag" style="background:#f59e0b;">${escapeHtml(q.type)}</span><span class="quiz-tag" style="background:#2563eb;">입력 ${nIn}칸</span>${ty.blind ? '<span class="quiz-tag" style="background:#dc2626;">🔒 길이·힌트 차단</span>' : ''}`;
   tyEl('tyFeedback').innerHTML = '';
   tyEl('tyPrompt').innerHTML = q.items.map((it, ii) => {
     const segs = it.segs.map(sg => {
       if (sg.t !== undefined) return escapeHtml(sg.t);
       const ans = it.blanks[sg.b].answer;
       if (!it.active.includes(sg.b)) return `<span class="ty-ctx">${escapeHtml(ans)}</span>`;
-      return `<input class="ty-input" data-i="${ii}" data-b="${sg.b}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" style="width:${Math.min(Math.max(ans.length * 1.15 + 2, 5), 40)}em">`;
+      return `<input class="ty-input" data-i="${ii}" data-b="${sg.b}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" style="width:${ty.blind ? 14 : Math.min(Math.max(ans.length * 1.15 + 2, 5), 40)}em;max-width:100%">`;
     }).join('');
     const code = tyCode(it.code);
     return `<div class="ty-item">${code ? `<div class="ty-code">${escapeHtml(code)}</div>` : ''}<div class="ty-text">${code ? '' : '• '}${segs}</div><div class="ty-fb" id="tyFb${ii}"></div></div>`;
@@ -9273,11 +9399,12 @@ const tyIsUsed = (inp) => !!inp.dataset.hinted || !!inp.dataset.comp || inp.valu
 function tyHintBtnLabel() {
   const ins = tyInputs(), n = ins.length, k = ins.filter(tyIsUsed).length;
   const btn = tyEl('tyHintBtn');
+  if (ty && ty.blind) { btn.innerHTML = '<span class="btn-emoji">🔒 </span>초성 힌트 사용 불가'; btn.disabled = true; return; }
   btn.innerHTML = '<span class="btn-emoji">💡 </span>' + (n > 1 ? `초성 힌트 (${k}/${n}) · Alt+H` : '초성 힌트 · Alt+H');
   if (ty && !ty.graded) btn.disabled = n > 0 && k >= n;
 }
 function tyHint() {
-  if (!ty || ty.graded || ty.paused || tyExitOpen()) return;
+  if (!ty || ty.blind || ty.graded || ty.paused || tyExitOpen()) return;
   const now = Date.now();
   if (ty.lastHint && now - ty.lastHint < 150) return;
   const q = ty.qs[ty.idx];
@@ -21789,6 +21916,7 @@ function boot() {
   updateWrongNoteBadge();
   tyRefreshSavedMark();
   loadAreaChecks();
+  tyLoadSetup();
   renderApp();
 }
 
